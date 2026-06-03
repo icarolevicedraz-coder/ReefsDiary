@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu App Escolar e Rotina</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top left, #23253a, #0f0c29);
+            color: #fff;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden; 
+        }
+
+        /* Container Principal do App */
+        .dashboard {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            width: 95%;
+            max-width: 800px;
+            height: 90vh; 
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            position: relative;
+            overflow: hidden; 
+        }
+
+        /* Área do Relógio - Sem o neon */
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .datetime h1 {
+            font-size: 48px;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 2px;
+        }
+
+        .datetime p {
+            font-size: 16px;
+            color: #b0b3c6;
+            margin-top: -5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Inputs de Tarefa */
+        .input-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        input[type="text"] {
+            flex: 1 1 50%;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            color: white;
+            font-size: 15px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: #00c6ff;
+            box-shadow: 0 0 10px rgba(0, 198, 255, 0.3);
+        }
+
+        /* Select de Categorias */
+        select {
+            appearance: none;
+            padding: 15px 40px 15px 20px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            color: white;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            outline: none;
+            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23FFFFFF%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+            background-repeat: no-repeat;
+            background-position: right 15px top 50%;
+            background-size: 10px auto;
+        }
+
+        select option {
+            background-color: #23253a;
+            color: white;
+        }
+
+        button.btn-add {
+            padding: 15px 25px;
+            background: linear-gradient(135deg, #00c6ff 0%, #0072ff 100%);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button.btn-add:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 198, 255, 0.4);
+        }
+
+        /* Lista Única */
+        ul {
+            list-style: none;
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 5px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* Scrollbar customizada */
+        ul::-webkit-scrollbar { width: 5px; }
+        ul::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 5px; }
+
+        li {
+            background: rgba(255, 255, 255, 0.08);
+            border-left: 4px solid #00c6ff;
+            padding: 15px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            /* Transição de 2 segundos ao marcar/desmarcar a tarefa */
+            transition: all 2s ease;
+        }
+
+        li:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        li.completed {
+            border-left-color: #2ed573;
+            background: rgba(46, 213, 115, 0.1); /* Fundo verde bem suave */
+            opacity: 0.7;
+        }
+
+        li.completed .task-text {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .task-content {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex: 1;
+        }
+
+        /* Caixinha Pequena de Marcar (Checkbox) */
+        .checkbox {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            border: 2px solid #00c6ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            /* Transição de 2 segundos também na caixinha */
+            transition: all 2s ease;
+        }
+
+        li.completed .checkbox {
+            background: #2ed573;
+            border-color: #2ed573;
+        }
+
+        li.completed .checkbox::after {
+            content: '✔';
+            color: #fff;
+            font-size: 14px;
+        }
+
+        .task-text {
+            font-size: 15px;
+            cursor: pointer;
+            flex: 1;
+            /* Transição de 2 segundos no texto cortado */
+            transition: all 2s ease;
+        }
+
+        /* Etiquetas */
+        .tag {
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .tag-rotina { background: #3742fa; color: #fff; }
+        .tag-escola { background: #ff4757; color: #fff; }
+        .tag-futebol { background: #2ed573; color: #1f1f1f; }
+        .tag-loja { background: #ffa502; color: #1f1f1f; }
+
+        .btn-delete {
+            background: transparent;
+            border: none;
+            color: #ff4757;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 5px;
+            margin-left: 10px;
+            transition: 0.3s;
+        }
+
+        .btn-delete:hover {
+            color: #ff6b81;
+            transform: scale(1.2);
+        }
+
+        /* =========================================
+           TELA DE DETALHES DA TAREFA (O SLIDE)
+           ========================================= */
+        .task-detail-panel {
+            position: absolute;
+            top: 0;
+            right: -100%; 
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 12, 41, 0.95);
+            backdrop-filter: blur(20px);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 40px;
+            transition: right 2s ease-in-out; 
+        }
+
+        .task-detail-panel.active {
+            right: 0; 
+        }
+
+        .task-detail-panel h2 {
+            font-size: 32px;
+            margin-bottom: 5px;
+            color: #00c6ff;
+        }
+
+        .task-detail-panel p {
+            font-size: 14px;
+            color: #ccc;
+            margin-bottom: 30px;
+        }
+
+        /* Novos Inputs de Anotação e Data dentro do Detalhe */
+        .detail-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+            max-width: 400px;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        .detail-form label {
+            font-size: 14px;
+            color: #00c6ff;
+            font-weight: 600;
+        }
+
+        .detail-form input[type="date"],
+        .detail-form textarea {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: white;
+            font-size: 14px;
+            outline: none;
+            color-scheme: dark; /* Deixa o calendário no modo escuro */
+        }
+
+        .detail-form textarea {
+            resize: none;
+            height: 120px;
+        }
+
+        .btn-save-details {
+            padding: 15px;
+            background: #2ed573;
+            border: none;
+            border-radius: 10px;
+            color: #1f1f1f;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.3s;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .btn-save-details:hover {
+            transform: scale(1.05);
+            background: #26b360;
+        }
+
+        .btn-back {
+            padding: 12px 30px;
+            background: #fff;
+            color: #000;
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-back:hover {
+            background: #00c6ff;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard">
+        
+        <div class="header">
+            <div class="datetime">
+                <h1 id="clock">00:00</h1>
+                <p id="date">Carregando data...</p>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <input type="text" id="taskInput" placeholder="Nova tarefa...">
+            <select id="categoryInput">
+                <option value="rotina">🔄 Rotina</option>
+                <option value="escola">📚 Escola</option>
+                <option value="futebol">⚽ Futebol</option>
+                <option value="loja">💻 Loja</option>
+            </select>
+            <button class="btn-add" onclick="addTask()">Adicionar</button>
+        </div>
+
+        <!-- Lista Única de Tarefas -->
+        <ul id="taskList"></ul>
+
+        <!-- Tela de Detalhes (Slide) -->
+        <div class="task-detail-panel" id="detailPanel">
+            <h2 id="detailTitle">Nome da Tarefa</h2>
+            <p id="detailCategory">Categoria: ---</p>
+            
+            <!-- Formulário de Anotações e Data -->
+            <div class="detail-form">
+                <label>📅 Data de Entrega/Lembrete:</label>
+                <input type="date" id="detailDate">
+
+                <label>📝 O que preciso fazer?</label>
+                <textarea id="detailNotes" placeholder="Escreva aqui todos os detalhes, links ou o que precisar lembrar..."></textarea>
+                
+                <button class="btn-save-details" onclick="saveTaskDetails()">💾 Salvar Informações</button>
+            </div>
+
+            <button class="btn-back" onclick="closeTaskDetails()">⬅ Voltar para o Painel</button>
+        </div>
+
+    </div>
+
+    <script>
+        function updateClock() {
+            const now = new Date();
+            let hours = now.getHours().toString().padStart(2, '0');
+            let minutes = now.getMinutes().toString().padStart(2, '0');
+            document.getElementById('clock').textContent = `${hours}:${minutes}`;
+
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('date').textContent = now.toLocaleDateString('pt-BR', options);
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        let tasks = JSON.parse(localStorage.getItem('mySchoolApp')) || [];
+        let currentEditingId = null; // Guarda qual tarefa está aberta no slide
+
+        function saveTasks() {
+            localStorage.setItem('mySchoolApp', JSON.stringify(tasks));
+            renderTasks();
+        }
+
+        function addTask() {
+            const input = document.getElementById('taskInput');
+            const category = document.getElementById('categoryInput').value;
+            const text = input.value.trim();
+
+            if (text === "") return alert("Digite algo antes de adicionar.");
+
+            // Adicionei notes (anotações) e dueDate (data) vazios no início
+            tasks.push({
+                id: Date.now(),
+                text: text,
+                category: category,
+                completed: false,
+                notes: "",
+                dueDate: ""
+            });
+
+            input.value = "";
+            saveTasks();
+        }
+
+        function toggleTask(id) {
+            tasks = tasks.map(task => {
+                if (task.id === id) task.completed = !task.completed;
+                return task;
+            });
+            saveTasks();
+        }
+
+        function deleteTask(id) {
+            tasks = tasks.filter(task => task.id !== id);
+            saveTasks();
+        }
+
+        function openTaskDetails(id) {
+            currentEditingId = id; // Marca que essa tarefa está sendo editada
+            const task = tasks.find(t => t.id === id);
+            
+            if (task) {
+                // Preenche os títulos
+                document.getElementById('detailTitle').textContent = task.text;
+                let catName = task.category.charAt(0).toUpperCase() + task.category.slice(1);
+                document.getElementById('detailCategory').textContent = `Categoria: ${catName}`;
+                
+                // Preenche as anotações e datas (se já existirem)
+                document.getElementById('detailDate').value = task.dueDate || "";
+                document.getElementById('detailNotes').value = task.notes || "";
+                
+                document.getElementById('detailPanel').classList.add('active');
+            }
+        }
+
+        function saveTaskDetails() {
+            if (currentEditingId !== null) {
+                const newDate = document.getElementById('detailDate').value;
+                const newNotes = document.getElementById('detailNotes').value;
+                
+                // Atualiza a tarefa específica com as novas anotações
+                tasks = tasks.map(task => {
+                    if (task.id === currentEditingId) {
+                        task.dueDate = newDate;
+                        task.notes = newNotes;
+                    }
+                    return task;
+                });
+                
+                saveTasks();
+                alert("Detalhes salvos com sucesso!"); // Avisa que salvou
+                closeTaskDetails(); // Fecha o slide após salvar
+            }
+        }
+
+        function closeTaskDetails() {
+            document.getElementById('detailPanel').classList.remove('active');
+            currentEditingId = null; // Limpa a memória de edição
+        }
+
+        function renderTasks() {
+            const list = document.getElementById('taskList');
+            list.innerHTML = "";
+
+            tasks.forEach(task => {
+                const li = document.createElement('li');
+                if (task.completed) li.classList.add('completed');
+
+                let tagClass = `tag-${task.category}`;
+                let categoryName = task.category.charAt(0).toUpperCase() + task.category.slice(1);
+
+                // Se tiver data de entrega, mostra do lado da categoria
+                let dateBadge = "";
+                if (task.dueDate) {
+                    // Transforma "2026-06-15" em algo mais legível se quiser, mas aqui mostramos a data simples
+                    const dateObj = new Date(task.dueDate + "T00:00:00");
+                    const formattedDate = dateObj.toLocaleDateString('pt-BR', {day: '2-digit', month: '2-digit'});
+                    dateBadge = `<span style="font-size: 11px; color: #fff; margin-right: 10px;">📅 ${formattedDate}</span>`;
+                }
+
+                li.innerHTML = `
+                    <div class="task-content">
+                        <div class="checkbox" onclick="toggleTask(${task.id})"></div>
+                        <span class="task-text" onclick="openTaskDetails(${task.id})">${task.text}</span>
+                        <div>
+                            ${dateBadge}
+                            <span class="tag ${tagClass}">${categoryName}</span>
+                        </div>
+                    </div>
+                    <button class="btn-delete" onclick="deleteTask(${task.id})">✖</button>
+                `;
+
+                list.appendChild(li);
+            });
+        }
+
+        document.getElementById('taskInput').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') addTask();
+        });
+
+        renderTasks();
+    </script>
+</body>
+</html>
